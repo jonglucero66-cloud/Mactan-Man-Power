@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MMSI Employee Profiling System</title>
+
+<style>
+
+/* RESET */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    color:#333;
+    overflow-x:hidden;
+}
+
+/* LOGIN */
+
+#loginBox{
+    position:fixed;
+    inset:0;
+    background:#003366;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    z-index:999;
+}
+
+.login-card{
+    background:white;
+    width:100%;
+    max-width:380px;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.login-card h2{
+    text-align:center;
+    margin-bottom:20px;
+    color:#003366;
+}
+
+.login-card input{
+    margin-bottom:15px;
+}
+
+/* HEADER */
+
+.header{
+    background:#003366;
+    color:white;
+    padding:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:15px;
+    flex-wrap:wrap;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+.logo{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    object-fit:cover;
+    background:white;
+    padding:3px;
+}
+
+/* CONTAINER */
+
+.container{
+    width:95%;
+    max-width:1500px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* SECTION */
+
+.section{
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:15px;
+    margin-bottom:20px;
+}
+
+.section h4{
+    margin-bottom:15px;
+    color:#003366;
+}
+
+/* FLEX GRID */
+
+.flex{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:12px;
+}
+
+/* INPUTS */
+
+input,
+select,
+textarea{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    margin-bottom:10px;
+    font-size:14px;
+    transition:0.3s;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    outline:none;
+    border-color:#003366;
+    box-shadow:0 0 5px rgba(0,51,102,0.3);
+}
+
+textarea{
+    resize:vertical;
+    min-height:90px;
+}
+
+/* BUTTONS */
+
+.button-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:20px 0;
+}
+
+button{
+    flex:1;
+    min-width:150px;
+    padding:12px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    color:white;
+    font-size:14px;
+    transition:0.3s;
+}
+
+button:hover{
+    opacity:0.9;
+    transform:scale(1.02);
+}
+
+.primary{
+    background:#003366;
+}
+
+.success{
+    background:green;
+}
+
+.danger{
+    background:red;
+}
+
+/* SEARCH */
+
+#search{
+    margin-bottom:15px;
+}
+
+/* TABLE */
+
+.table-wrapper{
+    width:100%;
+    overflow-x:auto;
+    border-radius:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:1200px;
+}
+
+th,
+td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+    white-space:nowrap;
+}
+
+th{
+    background:#003366;
+    color:white;
+}
+
+.preview{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+.header h2{
+    font-size:18px;
+}
+
+.container{
+    padding:15px;
+}
+
+.button-group{
+    flex-direction:column;
+}
+
+button{
+    width:100%;
+}
+
+table{
+    min-width:900px;
+}
+
+}
+
+/* EXTRA SMALL */
+
+@media(max-width:480px){
+
+.login-card{
+    padding:20px;
+}
+
+.header{
+    padding:10px;
+}
+
+.logo{
+    width:50px;
+    height:50px;
+}
+
+.header h2{
+    font-size:16px;
+}
+
+input,
+select,
+textarea{
+    font-size:13px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginBox">
+
+<div class="login-card">
+
+<h2>ADMIN LOGIN</h2>
+
+<input id="user" placeholder="Username">
+
+<input id="pass" type="password" placeholder="Password">
+
+<button class="primary" onclick="login()" style="width:100%;">
+Login
+</button>
+
+</div>
+
+</div>
+
+<!-- MAIN -->
+
+<div id="main" style="display:none;">
+
+<div class="header">
+
+<img src="PP.png" class="logo">
+
+<h2>MMSI Employee Profiling System</h2>
+
+</div>
+
+<div class="container">
+
+<h3 style="margin-bottom:15px;">
+Employee Personal Information Sheet
+</h3>
+
+<!-- PERSONAL -->
+
+<div class="section">
+
+<h4>Personal Information</h4>
+
+<div class="flex">
+
+<input id="fname" placeholder="First Name">
+<input id="mname" placeholder="Middle Name">
+<input id="lname" placeholder="Last Name">
+<input id="suffix" placeholder="Suffix">
+
+<input id="birthdate" type="date">
+<input id="birthplace" placeholder="Place of Birth">
+<input id="age" type="number" placeholder="Age">
+
+<select id="sex">
+<option value="">Sex</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+
+<select id="civil">
+<option value="">Civil Status</option>
+<option>Single</option>
+<option>Married</option>
+<option>Separated</option>
+<option>Widowed</option>
+</select>
+
+<input id="nationality" placeholder="Nationality">
+
+<input id="religion" placeholder="Religion">
+<input id="height" placeholder="Height">
+<input id="weight" placeholder="Weight">
+<input id="blood" placeholder="Blood Type">
+
+</div>
+
+</div>
+
+<!-- CONTACT -->
+
+<div class="section">
+
+<h4>Contact Information</h4>
+
+<div class="flex">
+
+<input id="phone" placeholder="Phone Number">
+<input id="email" placeholder="Email Address">
+
+</div>
+
+<textarea id="presentAddress"
+placeholder="Present Address"></textarea>
+
+<textarea id="permanentAddress"
+placeholder="Permanent Address"></textarea>
+
+</div>
+
+<!-- FAMILY -->
+
+<div class="section">
+
+<h4>Family Background</h4>
+
+<div class="flex">
+
+<input id="father" placeholder="Father's Name">
+<input id="fatherOcc" placeholder="Father Occupation">
+
+<input id="mother" placeholder="Mother's Name">
+<input id="motherOcc" placeholder="Mother Occupation">
+
+<input id="spouse" placeholder="Spouse Name">
+<input id="spouseOcc" placeholder="Spouse Occupation">
+
+</div>
+
+</div>
+
+<!-- GOVERNMENT -->
+
+<div class="section">
+
+<h4>Government Information</h4>
+
+<div class="flex">
+
+<input id="sss" placeholder="SSS Number">
+<input id="pagibig" placeholder="Pag-IBIG Number">
+<input id="philhealth" placeholder="PhilHealth Number">
+<input id="tin" placeholder="TIN Number">
+
+<input id="passport" placeholder="Passport Number">
+<input id="license" placeholder="Driver License">
+<input id="umid" placeholder="UMID Number">
+<input id="idnum" placeholder="Employee ID">
+
+</div>
+
+</div>
+
+<!-- EDUCATION -->
+
+<div class="section">
+
+<h4>Educational Background</h4>
+
+<div class="flex">
+
+<input id="elementary" placeholder="Elementary School">
+<input id="elemYear" placeholder="Year Graduated">
+
+<input id="highschool" placeholder="High School">
+<input id="hsYear" placeholder="Year Graduated">
+
+<input id="college" placeholder="College">
+<input id="course" placeholder="Course">
+<input id="collegeYear" placeholder="Year Graduated">
+
+</div>
+
+</div>
+
+<!-- EMPLOYMENT -->
+
+<div class="section">
+
+<h4>Employment Information</h4>
+
+<div class="flex">
+
+<input id="position" placeholder="Position">
+<input id="department" placeholder="Department">
+
+<select id="status">
+<option value="">Employment Status</option>
+<option>Regular</option>
+<option>Probationary</option>
+<option>Contractual</option>
+</select>
+
+<select id="company">
+<option value="">Company</option>
+<option>Mactan Manpower Solutions Inc.</option>
+<option>QUEST DENTAL MATERIAL CORPORATION</option>
+<option>BP DENTAL INSTRUMENTS CORPORATION</option>
+<option>PHIL-UNION FROZEN FOODS INC.</option>
+<option>TAIHEIYO CEMENT PHILS. INC.</option>
+<option>ELEMATEC PHILIPPINES CORPORATION</option>
+<option>UNA INTERNATIONALE TRADING CORPORATION</option>
+<option>BONNESMAIN SERVICES CORPORATION</option>
+</select>
+
+<input id="salary" placeholder="Salary Rate">
+
+<input id="dateHired" type="date">
+<input id="contractExpiry" type="date">
+
+<input id="supervisor" placeholder="Supervisor">
+
+</div>
+
+</div>
+
+<!-- EMERGENCY -->
+
+<div class="section">
+
+<h4>Emergency Contact</h4>
+
+<div class="flex">
+
+<input id="emergencyName"
+placeholder="Emergency Contact Name">
+
+<input id="relationship"
+placeholder="Relationship">
+
+<input id="emergencyPhone"
+placeholder="Emergency Contact Number">
+
+<input id="emergencyAddress"
+placeholder="Emergency Address">
+
+</div>
+
+</div>
+
+<!-- REQUIREMENTS -->
+
+<div class="section">
+
+<h4>Requirements Submitted</h4>
+
+<div class="flex">
+
+<label><input type="checkbox" id="resume"> Resume</label>
+
+<label><input type="checkbox" id="nbi">
+NBI Clearance</label>
+
+<label><input type="checkbox" id="police">
+Police Clearance</label>
+
+<label><input type="checkbox" id="barangay">
+Barangay Clearance</label>
+
+<label><input type="checkbox" id="medical">
+Medical Certificate</label>
+
+</div>
+
+</div>
+
+<!-- PHOTO -->
+
+<div class="section">
+
+<h4>Employee Photo</h4>
+
+<input type="file" id="photo">
+
+</div>
+
+<!-- BUTTONS -->
+
+<div class="button-group">
+
+<button class="primary"
+onclick="addEmployee()">
+Save Employee
+</button>
+
+<button class="danger"
+onclick="clearAll()">
+Delete All
+</button>
+
+<button class="success"
+onclick="exportCSV()">
+Export CSV
+</button>
+
+</div>
+
+<!-- SEARCH -->
+
+<input id="search"
+placeholder="Search Employee..."
+onkeyup="searchEmployee()">
+
+<!-- TABLE -->
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+<th>Name</th>
+<th>Company</th>
+<th>Position</th>
+<th>Status</th>
+<th>Phone</th>
+<th>Date Hired</th>
+<th>Photo</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let employees =
+JSON.parse(localStorage.getItem("employees")) || [];
+
+let editIndex = -1;
+
+/* ENTER KEY NAVIGATION */
+
+document.addEventListener("keydown", function(e){
+
+if(e.key !== "Enter") return;
+
+const active = document.activeElement;
+
+/* LOGIN */
+
+if(active.id === "user"){
+
+e.preventDefault();
+pass.focus();
+return;
+
+}
+
+if(active.id === "pass"){
+
+e.preventDefault();
+login();
+return;
+
+}
+
+/* FORM */
+
+const formFields = [
+
+"fname",
+"mname",
+"lname",
+"suffix",
+
+"birthdate",
+"birthplace",
+"age",
+
+"sex",
+"civil",
+"nationality",
+
+"religion",
+"height",
+"weight",
+"blood",
+
+"phone",
+"email",
+
+"presentAddress",
+"permanentAddress",
+
+"father",
+"fatherOcc",
+
+"mother",
+"motherOcc",
+
+"spouse",
+"spouseOcc",
+
+"sss",
+"pagibig",
+"philhealth",
+"tin",
+
+"passport",
+"license",
+"umid",
+"idnum",
+
+"elementary",
+"elemYear",
+
+"highschool",
+"hsYear",
+
+"college",
+"course",
+"collegeYear",
+
+"position",
+"department",
+"status",
+
+"company",
+"salary",
+
+"dateHired",
+"contractExpiry",
+"supervisor",
+
+"emergencyName",
+"relationship",
+
+"emergencyPhone",
+"emergencyAddress",
+
+"photo"
+
+].map(id => document.getElementById(id));
+
+if(main.style.display !== "none"){
+
+e.preventDefault();
+
+let index = formFields.indexOf(active);
+
+if(index > -1 && index < formFields.length - 1){
+
+formFields[index + 1].focus();
+
+}else{
+
+addEmployee();
+
+}
+
+}
+
+});
+
+/* LOGIN */
+
+function login(){
+
+if(user.value === "admin" &&
+pass.value === "admin123"){
+
+loginBox.style.display = "none";
+main.style.display = "block";
+
+displayEmployees();
+
+fname.focus();
+
+}else{
+
+alert("Wrong credentials");
+
+}
+
+}
+
+/* ADD EMPLOYEE */
+
+function addEmployee(){
+
+if(!fname.value ||
+!lname.value ||
+!company.value){
+
+alert("Please fill required fields");
+return;
+
+}
+
+let emp = {
+
+fname:fname.value,
+mname:mname.value,
+lname:lname.value,
+suffix:suffix.value,
+
+birthdate:birthdate.value,
+birthplace:birthplace.value,
+age:age.value,
+
+sex:sex.value,
+civil:civil.value,
+nationality:nationality.value,
+
+religion:religion.value,
+height:height.value,
+weight:weight.value,
+blood:blood.value,
+
+phone:phone.value,
+email:email.value,
+
+presentAddress:presentAddress.value,
+permanentAddress:permanentAddress.value,
+
+father:father.value,
+fatherOcc:fatherOcc.value,
+
+mother:mother.value,
+motherOcc:motherOcc.value,
+
+spouse:spouse.value,
+spouseOcc:spouseOcc.value,
+
+sss:sss.value,
+pagibig:pagibig.value,
+philhealth:philhealth.value,
+tin:tin.value,
+
+passport:passport.value,
+license:license.value,
+umid:umid.value,
+idnum:idnum.value,
+
+elementary:elementary.value,
+elemYear:elemYear.value,
+
+highschool:highschool.value,
+hsYear:hsYear.value,
+
+college:college.value,
+course:course.value,
+collegeYear:collegeYear.value,
+
+position:position.value,
+department:department.value,
+status:status.value,
+company:company.value,
+
+salary:salary.value,
+dateHired:dateHired.value,
+contractExpiry:contractExpiry.value,
+supervisor:supervisor.value,
+
+emergencyName:emergencyName.value,
+relationship:relationship.value,
+emergencyPhone:emergencyPhone.value,
+emergencyAddress:emergencyAddress.value,
+
+resume:resume.checked,
+nbi:nbi.checked,
+police:police.checked,
+barangay:barangay.checked,
+medical:medical.checked,
+
+photo:""
+
+};
+
+let file = photo.files[0];
+
+if(file){
+
+let reader = new FileReader();
+
+reader.onload = function(e){
+
+emp.photo = e.target.result;
+
+save(emp);
+
+}
+
+reader.readAsDataURL(file);
+
+}else{
+
+save(emp);
+
+}
+
+}
+
+/* SAVE */
+
+function save(emp){
+
+if(editIndex >= 0){
+
+employees[editIndex] = emp;
+
+}else{
+
+employees.push(emp);
+
+}
+
+localStorage.setItem(
+"employees",
+JSON.stringify(employees)
+);
+
+editIndex = -1;
+
+clearFields();
+
+displayEmployees();
+
+fname.focus();
+
+}
+
+/* DISPLAY */
+
+function displayEmployees(list = employees){
+
+tableBody.innerHTML = "";
+
+list.forEach((e,i)=>{
+
+let fullname =
+`${e.fname} ${e.mname} ${e.lname} ${e.suffix}`;
+
+tableBody.innerHTML += `
+
+<tr>
+
+<td>${e.idnum}</td>
+
+<td>${fullname}</td>
+
+<td>${e.company}</td>
+
+<td>${e.position}</td>
+
+<td>${e.status}</td>
+
+<td>${e.phone}</td>
+
+<td>${e.dateHired}</td>
+
+<td>
+
+${e.photo
+? `<img src="${e.photo}" class="preview">`
+: "-"}
+
+</td>
+
+<td>
+
+<button class="success"
+onclick="editEmployee(${i})">
+Edit
+</button>
+
+<button class="danger"
+onclick="deleteEmployee(${i})">
+Delete
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+/* EDIT */
+
+function editEmployee(i){
+
+let e = employees[i];
+
+for(let key in e){
+
+if(document.getElementById(key)){
+
+if(document.getElementById(key).type === "checkbox"){
+
+document.getElementById(key).checked = e[key];
+
+}else{
+
+document.getElementById(key).value = e[key];
+
+}
+
+}
+
+}
+
+editIndex = i;
+
+window.scrollTo({
+top:0,
+behavior:"smooth"
+});
+
+fname.focus();
+
+}
+
+/* DELETE */
+
+function deleteEmployee(i){
+
+if(confirm("Delete employee?")){
+
+employees.splice(i,1);
+
+localStorage.setItem(
+"employees",
+JSON.stringify(employees)
+);
+
+displayEmployees();
+
+}
+
+}
+
+/* SEARCH */
+
+function searchEmployee(){
+
+let v = search.value.toLowerCase();
+
+displayEmployees(
+
+employees.filter(e =>
+
+(e.fname + " " + e.lname)
+.toLowerCase()
+.includes(v)
+
+||
+
+(e.company || "")
+.toLowerCase()
+.includes(v)
+
+||
+
+(e.idnum || "")
+.toLowerCase()
+.includes(v)
+
+)
+
+);
+
+}
+
+/* CLEAR */
+
+function clearFields(){
+
+document.querySelectorAll("input")
+.forEach(i=>{
+
+if(i.type === "checkbox"){
+
+i.checked = false;
+
+}else if(i.type !== "file"){
+
+i.value = "";
+
+}else{
+
+i.value = null;
+
+}
+
+});
+
+document.querySelectorAll("textarea")
+.forEach(t=>t.value="");
+
+document.querySelectorAll("select")
+.forEach(s=>s.value="");
+
+}
+
+/* CLEAR ALL */
+
+function clearAll(){
+
+if(confirm("Delete ALL employees?")){
+
+employees = [];
+
+localStorage.removeItem("employees");
+
+displayEmployees();
+
+}
+
+}
+
+/* EXPORT CSV */
+
+function exportCSV(){
+
+let csv =
+`ID,Name,Company,Position,Status,Phone,Date Hired\n`;
+
+employees.forEach(e=>{
+
+csv +=
+`${e.idnum},
+${e.fname} ${e.lname},
+${e.company},
+${e.position},
+${e.status},
+${e.phone},
+${e.dateHired}\n`;
+
+});
+
+let blob = new Blob(
+[csv],
+{type:"text/csv"}
+);
+
+let a = document.createElement("a");
+
+a.href = URL.createObjectURL(blob);
+
+a.download = "employees.csv";
+
+a.click();
+
+}
+
+</script>
+
+</body>
+</html>
